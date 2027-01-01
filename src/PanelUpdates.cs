@@ -23,7 +23,7 @@ partial class Tray {
  async void CheckPanelUpdate(bool automatic){
   try{
    var latest=await Task.Run(()=>LatestPanelRelease());
-   Version current=new Version("0.3.3"),available;
+   Version current=new Version(Application.ProductVersion),available;
    if(!Version.TryParse(latest.tag_name.TrimStart('v'),out available)||available<=current){
     if(!automatic)Note(Tr("Установлена последняя версия панели.","Zapret Tray is up to date."));
     return;

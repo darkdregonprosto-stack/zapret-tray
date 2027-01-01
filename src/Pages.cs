@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 using System.IO;
@@ -43,7 +43,7 @@ partial class Tray {
  void Accent(Button b,Color c){b.BackColor=c;b.ForeColor=Contrast(c);}
  void PaintPanel(Control parent){
   foreach(Control c in parent.Controls){
-   c.BackColor=c is Label || c is Panel?bg:tile;c.ForeColor=ink;
+   c.BackColor=c is Label?(parent==this?Color.Transparent:bg):c is Panel?bg:tile;c.ForeColor=ink;
    if(c==tests||c==theme||c==pick||c==settings||c==report)PaintPanel(c);
   }
  }
@@ -54,15 +54,17 @@ partial class Tray {
   bg=cs[0];tile=cs[1];ink=cs[2];blue=cs[3];muted=Color.FromArgb((ink.R*4+bg.R)/5,(ink.G*4+bg.G)/5,(ink.B*4+bg.B)/5);
   green=Contrast(bg)==Color.White?Color.FromArgb(91,225,173):Color.FromArgb(0,114,82);
   BackColor=bg;PaintPanel(this);
-  for(int i=0;i<4;i++){Accent(swatch[i],cs[i]);swatch[i].Text="#"+colors.Split(' ')[i];swatch[i].FlatAppearance.BorderSize=1;swatch[i].FlatAppearance.BorderColor=muted;}
-  foreach(var l in new[]{footer,details,caption})l.ForeColor=muted;
+  foreach(Control c in Controls)if(c is Button){var button=(Button)c;button.FlatAppearance.MouseOverBackColor=Mix(tile,blue,18);button.FlatAppearance.MouseDownBackColor=Mix(tile,blue,28);}
+  if(gear!=null){gear.BackColor=tile;gear.Invalidate();}
+  for(int i=0;i<4;i++)if(swatch[i]!=null){Accent(swatch[i],cs[i]);swatch[i].Text="#"+colors.Split(' ')[i];swatch[i].FlatAppearance.BorderSize=1;swatch[i].FlatAppearance.BorderColor=muted;}
+  foreach(var l in new[]{footer,details,caption,appSubtitle})l.ForeColor=muted;
   bar.BackColor=tile;fill.BackColor=blue;
   grid.BackgroundColor=tile;grid.GridColor=bg;grid.DefaultCellStyle.BackColor=tile;grid.DefaultCellStyle.ForeColor=ink;
   grid.DefaultCellStyle.SelectionBackColor=blue;grid.DefaultCellStyle.SelectionForeColor=Contrast(blue);
   grid.ColumnHeadersDefaultCellStyle.BackColor=bg;grid.ColumnHeadersDefaultCellStyle.ForeColor=muted;
   grid.ColumnHeadersDefaultCellStyle.SelectionBackColor=bg;
-  foreach(var b in new[]{start,apply,buttons[13]})Accent(b,blue);
-  Accent(power,active?red:blue);state.ForeColor=active?green:muted;
+  foreach(var b in new[]{start,apply,buttons[13]})if(b!=null)Accent(b,blue);
+  if(power!=null)Accent(power,active?red:blue);if(state!=null)state.ForeColor=active?green:muted;
   if(save)Registry.SetValue(pref,"Colors",colors);
   Invalidate(true);
  }
@@ -75,6 +77,7 @@ partial class Tray {
  }
  void BuildPages(){
   foreach(var p in new[]{theme,tests,pick,settings,report}){p.Visible=false;p.Dock=DockStyle.Fill;Controls.Add(p);}
+  theme.AutoScroll=true;
   SettingsUI();
   Txt(theme,12,42,Tr("Оформление","Appearance"),17,true).Width=375;Btn(theme,433,16,149,Tr("Назад","Back"),()=>Page(null));
   Txt(theme,73,32,Tr("Готовые темы","Themes"),12,true);
@@ -87,11 +90,11 @@ partial class Tray {
    int j=i;Txt(theme,236+55*i,36,names[i],11).Width=320;
    swatch[i]=Btn(theme,386,236+55*i,196,"",()=>ChooseColor(j));
   }
-  Txt(theme,472,60,Tr("Нажмите на цвет, чтобы изменить его. Панель запомнит палитру для следующего запуска.","Click a color to change it. Your palette will be saved for the next launch."));
-  Btn(theme,300,578,282,English?"Язык · Русский":"Language · English",SwitchLanguage);
-  autoStartButton=Btn(theme,22,510,560,"",ToggleAutoStart);
-  autoCheckButton=Btn(theme,22,552,560,"",ToggleAutoCheck);
-  Btn(theme,22,578,260,Tr("Вернуть тёмную тему","Restore dark theme"),()=>Palette(dark));
+  Txt(theme,448,44,Tr("Нажмите на цвет, чтобы изменить его. Панель запомнит палитру для следующего запуска.","Click a color to change it. Your palette will be saved for the next launch."));
+  Btn(theme,22,500,270,Tr("Вернуть тёмную тему","Restore dark theme"),()=>Palette(dark));
+  Btn(theme,312,500,270,English?"Язык · Русский":"Language · English",SwitchLanguage);
+  autoStartButton=Btn(theme,22,544,560,"",ToggleAutoStart);
+  autoCheckButton=Btn(theme,22,588,560,"",ToggleAutoCheck);
   Txt(pick,14,42,Tr("Выбор стратегий","Select strategies"),16,true);
   Add(pick,choices,22,72,560,480);choices.CheckOnClick=true;choices.BorderStyle=BorderStyle.None;
   foreach(string f in profile.Items)choices.Items.Add(f,true);
@@ -120,7 +123,6 @@ partial class Tray {
   Add(tests,detail,22,490,560,89);detail.Multiline=true;detail.WordWrap=false;detail.ScrollBars=ScrollBars.Both;detail.ReadOnly=true;detail.BorderStyle=BorderStyle.None;detail.Font=new Font("Consolas",9);
   Btn(tests,22,592,179,Tr("Папка отчётов","Report folder"),()=>{Directory.CreateDirectory(reportDir);Process.Start("explorer.exe","\""+reportDir+"\"");});
   apply=Btn(tests,213,592,369,Tr("Выбрать стратегию для запуска","Select strategy for startup"),UseResult);apply.Enabled=false;
-  Palette((string)Registry.GetValue(pref,"Colors",dark)??dark,false);
   UpdateAutoStartLabel();
   UpdateAutoCheckLabel();
   RefreshReports(null);

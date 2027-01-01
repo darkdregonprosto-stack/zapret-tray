@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -20,8 +20,8 @@ partial class Tray : Form {
  static string root=@"C:\Zapret\zapret-discord-youtube-2.0.0\";
  const string key=@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\zapret";
  const string pref=@"HKEY_CURRENT_USER\Software\ZapretTray";
- readonly string[] actions={Tr("Выход","Exit"),Tr("Установить службу","Install service"),Tr("Удалить службы","Remove services"),Tr("Проверить статус","Check status"),Tr("Игровой фильтр","Game filter"),Tr("Фильтр IPSet","IPSet filter"),Tr("Автопроверка обновлений","Auto-check for updates"),"YouTube WS",Tr("Заменить активные фейки","Replace active fakes"),Tr("Обновить IPSet","Update IPSet"),Tr("Обновить hosts","Update hosts"),Tr("Проверить обновления","Check for updates"),Tr("Диагностика","Diagnostics"),Tr("Тесты стратегий","Strategy tests")};
- static string[] labels={"","service_install","service_remove","service_status","game_switch","ipset_switch","check_updates_switch","youtube_ws_switch","replace_active_fakes","ipset_update","hosts_update","service_check_updates","service_diagnostics","run_tests"};
+ readonly string[] actions={Tr("Выход","Exit"),Tr("Установить службу","Install service"),Tr("Удалить службы","Remove services"),Tr("Проверить статус","Check status"),Tr("Игровой фильтр","Game filter"),Tr("Фильтр IPSet","IPSet filter"),Tr("Автопроверка обновлений","Auto-check for updates"),"YouTube WS",Tr("Заменить активные фейки","Replace active fakes"),Tr("Обновить IPSet","Update IPSet"),Tr("Обновить hosts","Update hosts"),"",Tr("Диагностика","Diagnostics"),Tr("Тесты стратегий","Strategy tests")};
+ static string[] labels={"","service_install","service_remove","service_status","game_switch","ipset_switch","check_updates_switch","youtube_ws_switch","replace_active_fakes","ipset_update","hosts_update","","service_diagnostics","run_tests"};
  static string Script(int n,string file){
   byte[] data=File.ReadAllBytes(root+"service.bat");
   using(var hash=SHA256.Create())
@@ -87,10 +87,11 @@ partial class Tray : Form {
  ToolStripMenuItem toggle=new ToolStripMenuItem(),quit=new ToolStripMenuItem(Tr("Выйти из панели","Exit panel"));
  Button power;
  Button[] buttons=new Button[14];
- Label state,details,footer;
+ Label state,details,footer,appSubtitle;
  ComboBox profile=new ComboBox();
  Timer timer=new Timer{Interval=3000};
  bool busy,active,leaving,known;
+ Panel gear;
  T Put<T>(T item,int x,int y,int w,int h,string text,float size,bool bold) where T:Control{
   item.SetBounds(x,y,w,h); item.Text=text;item.Font=new Font("Segoe UI",size,bold?FontStyle.Bold:FontStyle.Regular);item.ForeColor=ink;
   Controls.Add(item);return item;
@@ -102,22 +103,50 @@ partial class Tray : Form {
   var b=Put(new Button(),x,y,w,h,text,10,true);b.BackColor=Color.White;b.FlatStyle=FlatStyle.Flat;b.FlatAppearance.BorderSize=0;b.Cursor=Cursors.Hand;b.Click+=delegate{click();};return b;
  }
  void ActionButton(int i,int x,int y,int w){
-  buttons[i]=B(x,y,w,40,actions[i],()=>Run(i));
+  buttons[i]=B(x,y,w,36,actions[i],()=>Run(i));
+ }
+ static Color Mix(Color a,Color b,int percent){return Color.FromArgb((a.R*(100-percent)+b.R*percent)/100,(a.G*(100-percent)+b.G*percent)/100,(a.B*(100-percent)+b.B*percent)/100);}
+ void Card(Graphics g,Rectangle r,Color color){
+  using(var path=new GraphicsPath())using(var brush=new SolidBrush(color))using(var pen=new Pen(Mix(color,ink,12))){
+   int radius=18;path.AddArc(r.Left,r.Top,radius,radius,180,90);path.AddArc(r.Right-radius,r.Top,radius,radius,270,90);path.AddArc(r.Right-radius,r.Bottom-radius,radius,radius,0,90);path.AddArc(r.Left,r.Bottom-radius,radius,radius,90,90);path.CloseFigure();g.FillPath(brush,path);g.DrawPath(pen,path);
+  }
+ }
+ void DrawGear(object sender,PaintEventArgs e){
+  var button=(Control)sender;
+  e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;
+  float cx=button.ClientSize.Width/2f,cy=button.ClientSize.Height/2f;
+  var teeth=new PointF[24];
+  for(int i=0;i<teeth.Length;i++){
+   double angle=Math.PI*i/12-Math.PI/2;
+   float radius=i%3==0||i%3==1?10.5f:8f;
+   teeth[i]=new PointF(cx+(float)Math.Cos(angle)*radius,cy+(float)Math.Sin(angle)*radius);
+  }
+  using(var brush=new SolidBrush(ink))e.Graphics.FillPolygon(brush,teeth);
+  using(var hole=new SolidBrush(button.BackColor))e.Graphics.FillEllipse(hole,cx-3.5f,cy-3.5f,7,7);
+ }
+ protected override void OnPaint(PaintEventArgs e){
+  base.OnPaint(e);
+  e.Graphics.SmoothingMode=SmoothingMode.AntiAlias;
+  Card(e.Graphics,new Rectangle(20,68,564,124),Mix(bg,tile,45));
+  Card(e.Graphics,new Rectangle(20,280,274,241),Mix(bg,tile,28));
+  Card(e.Graphics,new Rectangle(304,280,280,241),Mix(bg,tile,28));
+  using(var p=new Pen(Mix(bg,ink,16)))e.Graphics.DrawLine(p,22,59,582,59);
  }
  Tray(){
   root=SelectRoot(); gameFile=root+@"utils\game_filter.enabled";wsFile=root+@"utils\youtube_ws.enabled";ipFile=root+@"lists\ipset-all.txt";ipBackup=ipFile+".backup";dcFile=root+@"bin\ACTIVE_DISCORD_UDP.bin";playFile=root+@"bin\ACTIVE_GAME_UDP.bin";reportDir=root+@"utils\test results";
   SuspendLayout();DoubleBuffered=true;AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
-  Text=Tr("Zapret  •  Панель управления","Zapret • Control panel");ClientSize=new Size(604,646);FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(239,243,249);
-  Text+=" v0.3.0";
-  L(22,10,105,38,"Zapret",14,true);
-  B(132,14,172,34,Tr("Обновить Zapret","Update Zapret"),InstallOfficial);
-  B(311,14,132,34,Tr("Язык: EN","Language: RU"),SwitchLanguage);
-  B(450,14,132,34,Tr("Скрыть в трей","Hide to tray"),Hide);
-  state=L(22,59,326,38,Tr("Проверка…","Checking…"),17,true);
-  details=L(23,97,552,28,"",10);details.ForeColor=muted;
-  power=B(365,58,217,40,"",Switch);power.ForeColor=Color.White;
-  L(23,133,142,32,Tr("Стратегия","Strategy"),11,true);
-  Put(profile,164,134,418,32,"",11,false);profile.DropDownStyle=ComboBoxStyle.DropDownList;
+  Text=Tr("Zapret  •  Панель управления","Zapret • Control panel")+" v"+Application.ProductVersion;ClientSize=new Size(604,646);FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(239,243,249);
+  L(22,6,180,28,"Zapret",16,true);
+  appSubtitle=L(23,36,180,18,Tr("ПАНЕЛЬ УПРАВЛЕНИЯ","CONTROL PANEL"),8,true);appSubtitle.ForeColor=muted;
+  gear=Put(new Panel(),216,12,44,40,"",10,false);gear.AccessibleName=Tr("Настройки","Settings");gear.AccessibleRole=AccessibleRole.PushButton;gear.Cursor=Cursors.Hand;gear.Click+=(s,e)=>Page(theme);gear.Paint+=DrawGear;gear.MouseEnter+=(s,e)=>gear.BackColor=Mix(tile,blue,16);gear.MouseLeave+=(s,e)=>gear.BackColor=tile;new ToolTip().SetToolTip(gear,Tr("Оформление и автозапуск","Appearance and startup"));
+  B(270,13,146,38,Tr("Обновить Zapret","Update Zapret"),InstallOfficial);
+  B(424,13,68,38,English?"RU":"EN",SwitchLanguage);
+  B(500,13,82,38,Tr("В трей","To tray"),Hide);
+  state=L(36,80,312,36,Tr("Проверка…","Checking…"),17,true);
+  details=L(36,125,520,20,"",10);details.ForeColor=muted;details.AutoEllipsis=true;
+  power=B(366,83,200,40,"",Switch);power.ForeColor=Color.White;
+  L(36,151,100,30,Tr("Стратегия","Strategy"),10,true);
+  Put(profile,137,150,429,30,"",10,false);profile.DropDownStyle=ComboBoxStyle.DropDownList;
   var files=Directory.GetFiles(root,"general*.bat").Select(x=>Path.GetFileName(x)).OrderBy(x=>x=="general.bat"?"":Regex.Replace(x,@"\d+",m=>m.Value.PadLeft(8,'0'))).ToArray();
   if(files.Length==0)throw new Exception(Tr("Не найдены файлы стратегий.","No strategy files found."));
   profile.Items.AddRange(files);
@@ -125,14 +154,20 @@ partial class Tray : Form {
   profile.SelectedIndex=Math.Max(0,profile.Items.IndexOf(saved));
   profile.FlatStyle=FlatStyle.Flat;
   profile.SelectedIndexChanged+=delegate{if(profile.SelectedItem!=null)Registry.SetValue(pref,"Profile",(string)profile.SelectedItem);};
-  for(int i=1;i<=3;i++)ActionButton(i,22+(i-1)*189,181,i==3?182:181);
-  B(22,235,266,32,Tr("Настройки","Settings"),()=>Page(theme));L(306,235,270,32,Tr("Обновления и проверка","Updates and checks"),12,true);
-  for(int i=4;i<=13;i++)ActionButton(i,i<9?22:306,274+(i-4)%5*47,276);
-  footer=L(22,511,560,48,"",10);footer.ForeColor=muted;
-  L(22,560,560,30,Tr("Левый клик по значку — вкл. / выкл.     Правый — меню.","Left-click the tray icon to toggle Zapret. Right-click for the menu."),10).ForeColor=muted;
-  B(22,598,180,34,Tr("Папка Zapret","Zapret folder"),()=>Process.Start("explorer.exe",root));
-  B(212,598,180,34,Tr("Версия / папка","Version / folder"),ChangeRoot);
-  B(402,598,180,34,Tr("Выйти из панели","Exit panel"),LeaveApp);
+  L(22,199,180,25,Tr("УПРАВЛЕНИЕ СЛУЖБОЙ","SERVICE CONTROL"),9,true).ForeColor=muted;
+  for(int i=1;i<=3;i++)ActionButton(i,22+(i-1)*189,230,i==3?182:181);
+  L(34,288,250,28,Tr("ФИЛЬТРЫ И НАСТРОЙКИ","FILTERS AND SETTINGS"),9,true).ForeColor=muted;
+  L(318,288,250,28,Tr("ОБНОВЛЕНИЯ И ПРОВЕРКА","UPDATES AND CHECKS"),9,true).ForeColor=muted;
+  for(int i=4;i<=8;i++)ActionButton(i,32,319+(i-4)*40,250);
+  for(int i=9;i<=10;i++)ActionButton(i,316,319+(i-9)*40,256);
+  ActionButton(12,316,399,256);
+  ActionButton(13,316,439,256);
+  L(318,480,252,30,Tr("Отчёты сохраняются в папке Zapret","Reports are saved in the Zapret folder"),9).ForeColor=muted;
+  footer=L(23,529,558,40,"",10);footer.ForeColor=muted;
+  L(23,569,558,24,Tr("Левый клик по значку — вкл. / выкл.     Правый — меню.","Left-click the tray icon to toggle Zapret. Right-click for the menu."),9).ForeColor=muted;
+  B(22,603,180,31,Tr("Папка Zapret","Zapret folder"),()=>Process.Start("explorer.exe",root));
+  B(212,603,180,31,Tr("Версия / папка","Version / folder"),ChangeRoot);
+  B(402,603,180,31,Tr("Выйти из панели","Exit panel"),LeaveApp);
   var menu=new ContextMenuStrip();
   menu.Items.Add(Tr("Тесты стратегий","Strategy tests"),null,delegate{Reveal();if(!busy)Page(tests);});
   menu.Items.Add(Tr("Открыть панель","Open panel"),null,delegate{Reveal();});menu.Items.Add(toggle);toggle.Click+=delegate{Switch();};
@@ -143,8 +178,8 @@ partial class Tray : Form {
   Resize+=delegate{if(WindowState==FormWindowState.Minimized)Hide();};
   FormClosed+=delegate{timer.Stop();tray.Visible=false;tray.Dispose();};
   timer.Tick+=delegate{if(!busy)UpdateState();};
-  BuildPages();ResumeLayout(true);UpdateState();tray.Visible=true;timer.Start();
-  if(AutoCheckEnabled())BeginInvoke((Action)(()=>CheckPanelUpdate(true)));
+  BuildPages();Palette((string)Registry.GetValue(pref,"Colors",dark)??dark,false);ResumeLayout(true);UpdateState();tray.Visible=true;timer.Start();
+  Shown+=delegate{if(AutoCheckEnabled())CheckPanelUpdate(true);};
  }
  static bool English, reopen;
  static string Tr(string russian,string english){
@@ -194,7 +229,7 @@ partial class Tray : Form {
  }
  async void Run(int n){
   if(busy)return;
-  if(n==11){await CheckFlowseal(false);return;}
+  if(n==11)return;
   if(!Compatible()){OpenOriginal();return;}
   if(n==13){Page(tests);return;}
   if(n==4||n==5||n==7||n==8){
@@ -222,11 +257,11 @@ partial class Tray : Form {
    log=await Task.Run(()=>Execute(n,chosen));
    if(n<=2){
     bool done=false;
-    for(int i=0;i<16;i++){
+    for(int i=0;i<75;i++){
      await Task.Delay(400);
      if(n==1){
       using(var sc=new ServiceController("zapret"))
-       done=Installed("zapret") && Running("zapret") && sc.Status==ServiceControllerStatus.Running && ProcessOn("winws2") && Current()+".bat"==chosen;
+       done=Installed("zapret") && Running("zapret") && sc.Status==ServiceControllerStatus.Running && Current()+".bat"==chosen && (ProcessOn("winws2") || i>15);
      }else done=!Active()&&!Installed("zapret")&&!Driver();
      if(done)break;
     }
@@ -264,16 +299,4 @@ partial class Tray : Form {
   }catch(OperationCanceledException){}catch(Exception e){MessageBox.Show(e.Message,"Zapret Tray");}
  }
 }
-
-
-
-
-
-
-
-
-
-
-
-
 

@@ -4,7 +4,7 @@ A Windows system tray application that makes an existing Zapret installation eas
 
 Zapret Tray brings service controls, common settings, strategy tests, and maintenance actions into a single window. It is intended for people who frequently switch Zapret on and off, including when switching to a VPN.
 
-**Current release — v0.3.0**
+**Current release — v0.3.9**
 
 ## Features
 
@@ -14,11 +14,12 @@ Zapret Tray brings service controls, common settings, strategy tests, and mainte
 - Detect installation folders, browse for a folder, or select service.bat directly.
 - Remember the selected installation and strategy.
 - Configure the game filter, TCP and UDP ports, IPSet, YouTube WS, and active UDP fake files.
-- Choose dark, light, or graphite themes, or customize the interface colors.\n- Open Settings from the main window to choose a theme, customize colors, and enable or disable launch at Windows sign-in, and turn on optional update checks for Zapret Tray. Update checks run at startup when enabled and ask before opening a newer release page. Startup applies to the current Windows user.
+- Choose dark, light, or graphite themes, or customize the interface colors.
+- Open Appearance with the gear icon to adjust colors, choose the interface language, enable launch at Windows sign-in, and toggle optional update checks for Zapret Tray. Update checks run after the window opens and ask before opening a newer release page. Startup applies to the current Windows user.
 - Run the existing strategy tests inside the panel, choose strategies, view progress, request cancellation, and inspect saved reports.
 - Compare strategies by successful checks. HTTP mode uses successful pings as a tie-breaker. Equal results share a rank.
 - Update hosts entries with a backup while preserving unrelated entries.
-- Update IPSet and check the upstream Zapret version.
+- Update IPSet and download the latest official Flowseal Zapret package from the main window.
 - View service status and diagnostic output inside the panel, with confirmations for system changes and cache cleanup.
 
 ## Requirements and compatibility
