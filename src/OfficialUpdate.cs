@@ -17,6 +17,7 @@ partial class Tray {
   return Regex.Unescape(m.Groups[1].Value);
  }
  static string OfficialLatest(){
+  ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
   var req=(HttpWebRequest)WebRequest.Create("https://api.github.com/repos/bol-van/zapret/releases/latest");
   req.Timeout=20000;req.UserAgent="ZapretTray/0.1.0";req.Accept="application/vnd.github+json";
   using(var response=(HttpWebResponse)req.GetResponse())
@@ -28,6 +29,7 @@ partial class Tray {
   }
  }
  static string DownloadOfficial(string tag,string url){
+  ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
   string home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ZapretTray","official");
   Directory.CreateDirectory(home);
   string final=Path.Combine(home,tag);
