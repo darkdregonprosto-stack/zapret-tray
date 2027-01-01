@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -111,7 +111,7 @@ partial class Tray : Form {
   Text+=" v0.3.0";
   L(22,10,105,38,"Zapret",14,true);
   B(132,14,172,34,Tr("Обновить Zapret","Update Zapret"),InstallOfficial);
-  B(311,14,132,34,Tr("Оформление","Appearance"),()=>Page(theme));
+  B(311,14,132,34,Tr("Язык: EN","Language: RU"),SwitchLanguage);
   B(450,14,132,34,Tr("Скрыть в трей","Hide to tray"),Hide);
   state=L(22,59,326,38,Tr("Проверка…","Checking…"),17,true);
   details=L(23,97,552,28,"",10);details.ForeColor=muted;
@@ -137,7 +137,7 @@ partial class Tray : Form {
   menu.Items.Add(Tr("Тесты стратегий","Strategy tests"),null,delegate{Reveal();if(!busy)Page(tests);});
   menu.Items.Add(Tr("Открыть панель","Open panel"),null,delegate{Reveal();});menu.Items.Add(toggle);toggle.Click+=delegate{Switch();};
   menu.Items.Add(new ToolStripSeparator());menu.Items.Add(quit);quit.Click+=delegate{LeaveApp();};
-  menu.Items.Insert(0,new ToolStripMenuItem(English?"Русский":"English",null,delegate{SwitchLanguage();}));
+
   tray.ContextMenuStrip=menu;tray.MouseClick+=(s,e)=>{if(e.Button==MouseButtons.Left)Switch();};
   FormClosing+=(s,e)=>{if(!leaving&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();}};
   Resize+=delegate{if(WindowState==FormWindowState.Minimized)Hide();};
@@ -262,6 +262,7 @@ partial class Tray : Form {
   }catch(OperationCanceledException){}catch(Exception e){MessageBox.Show(e.Message,"Zapret Tray");}
  }
 }
+
 
 
 
