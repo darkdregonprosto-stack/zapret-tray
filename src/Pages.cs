@@ -76,47 +76,48 @@ partial class Tray {
  void BuildPages(){
   foreach(var p in new[]{theme,tests,pick,settings,report}){p.Visible=false;p.Dock=DockStyle.Fill;Controls.Add(p);}
   SettingsUI();
-  Txt(theme,12,42,"Оформление",17,true).Width=375;Btn(theme,433,16,149,"Назад",()=>Page(null));
-  Txt(theme,73,32,"Готовые темы",12,true);
-  Btn(theme,22,116,180,"Тёмная",()=>Palette(dark));
-  Btn(theme,212,116,180,"Светлая",()=>Palette("EFF3F9 FFFFFF 1D2B42 2355C7"));
-  Btn(theme,402,116,180,"Графит",()=>Palette("18181B 2B2B30 F4F4F5 63DCBD"));
-  Txt(theme,188,36,"Своя палитра",12,true);
-  string[] names={"Фон окна","Кнопки и списки","Текст","Акцент и выделение"};
+  Txt(theme,12,42,Tr("Оформление","Appearance"),17,true).Width=375;Btn(theme,433,16,149,Tr("Назад","Back"),()=>Page(null));
+  Txt(theme,73,32,Tr("Готовые темы","Themes"),12,true);
+  Btn(theme,22,116,180,Tr("Тёмная","Dark"),()=>Palette(dark));
+  Btn(theme,212,116,180,Tr("Светлая","Light"),()=>Palette("EFF3F9 FFFFFF 1D2B42 2355C7"));
+  Btn(theme,402,116,180,Tr("Графит","Graphite"),()=>Palette("18181B 2B2B30 F4F4F5 63DCBD"));
+  Txt(theme,188,36,Tr("Своя палитра","Custom colors"),12,true);
+  string[] names={Tr("Фон окна","Window background"),Tr("Кнопки и списки","Buttons and lists"),Tr("Текст","Text"),Tr("Акцент и выделение","Accent and selection")};
   for(int i=0;i<4;i++){
    int j=i;Txt(theme,236+55*i,36,names[i],11).Width=320;
    swatch[i]=Btn(theme,386,236+55*i,196,"",()=>ChooseColor(j));
   }
-  Txt(theme,472,60,"Нажмите на цвет, чтобы изменить его. Панель запомнит палитру для следующего запуска.");
-  Btn(theme,22,578,260,"Вернуть тёмную тему",()=>Palette(dark));
-  Txt(pick,14,42,"Выбор стратегий",16,true);
+  Txt(theme,472,60,Tr("Нажмите на цвет, чтобы изменить его. Панель запомнит палитру для следующего запуска.","Click a color to change it. Your palette will be saved for the next launch."));
+  Btn(theme,300,578,282,English?"Язык · Русский":"Language · English",SwitchLanguage);
+  Btn(theme,22,578,260,Tr("Вернуть тёмную тему","Restore dark theme"),()=>Palette(dark));
+  Txt(pick,14,42,Tr("Выбор стратегий","Select strategies"),16,true);
   Add(pick,choices,22,72,560,480);choices.CheckOnClick=true;choices.BorderStyle=BorderStyle.None;
   foreach(string f in profile.Items)choices.Items.Add(f,true);
-  Btn(pick,22,582,125,"Все",()=>Mark(true));Btn(pick,158,582,125,"Снять все",()=>Mark(false));
-  Btn(pick,374,582,208,"Готово",()=>{select.Text="Стратегии · "+choices.CheckedItems.Count;Page(tests);});
-  Txt(tests,9,42,"Тесты стратегий",16,true).Width=367;
-  back=Btn(tests,448,12,134,"Назад",()=>Page(null));
-  Add(tests,kind,22,67,177,30);kind.Items.AddRange(new[]{"HTTP и ping","DPI"});kind.SelectedIndex=0;
-  select=Btn(tests,209,62,160,"Стратегии · "+choices.Items.Count,()=>Page(pick));
-  start=Btn(tests,379,62,203,"Начать тест",BeginTests);
-  cancel=Btn(tests,379,62,203,"Остановить",()=>{if(stop!=null){stop.Set();cancel.Enabled=false;progress.Text="Остановка после текущей стратегии…";}});cancel.Visible=false;
-  progress=Txt(tests,104,31,"Перед тестом отключите VPN и выключите Zapret.");
+  Btn(pick,22,582,125,Tr("Все","All"),()=>Mark(true));Btn(pick,158,582,125,Tr("Снять все","Clear all"),()=>Mark(false));
+  Btn(pick,374,582,208,Tr("Готово","Done"),()=>{select.Text=Tr("Стратегии · ","Strategies · ")+choices.CheckedItems.Count;Page(tests);});
+  Txt(tests,9,42,Tr("Тесты стратегий","Strategy tests"),16,true).Width=367;
+  back=Btn(tests,448,12,134,Tr("Назад","Back"),()=>Page(null));
+  Add(tests,kind,22,67,177,30);kind.Items.AddRange(new[]{Tr("HTTP и ping","HTTP and ping"),"DPI"});kind.SelectedIndex=0;
+  select=Btn(tests,209,62,160,Tr("Стратегии · ","Strategies · ")+choices.Items.Count,()=>Page(pick));
+  start=Btn(tests,379,62,203,Tr("Начать тест","Start test"),BeginTests);
+  cancel=Btn(tests,379,62,203,Tr("Остановить","Stop"),()=>{if(stop!=null){stop.Set();cancel.Enabled=false;progress.Text=Tr("Остановка после текущей стратегии…","Stopping after the current strategy…");}});cancel.Visible=false;
+  progress=Txt(tests,104,31,Tr("Перед тестом отключите VPN и выключите Zapret.","Disconnect your VPN and stop Zapret before testing."));
   bar=Add(tests,new Panel(),22,140,560,5);fill=new Panel{Width=0,Dock=DockStyle.Left};bar.Controls.Add(fill);
   Add(tests,history,22,159,560,28);
   foreach(var c in new[]{kind,history}){c.DropDownStyle=ComboBoxStyle.DropDownList;c.FlatStyle=FlatStyle.Flat;}
   history.SelectedIndexChanged+=delegate{if(!loading&&history.SelectedItem!=null)LoadReport(((Report)history.SelectedItem).Path);};
-  summary=Txt(tests,192,36,"Здесь появится рейтинг по результатам теста",11,true);summary.AutoEllipsis=true;
+  summary=Txt(tests,192,36,Tr("Здесь появится рейтинг по результатам теста","Rankings will appear after the test"),11,true);summary.AutoEllipsis=true;
   Add(tests,grid,22,234,560,212);grid.ReadOnly=true;grid.MultiSelect=false;grid.SelectionMode=DataGridViewSelectionMode.FullRowSelect;
   grid.AllowUserToAddRows=grid.AllowUserToDeleteRows=grid.AllowUserToResizeRows=grid.RowHeadersVisible=grid.EnableHeadersVisualStyles=false;
   grid.BorderStyle=BorderStyle.None;grid.CellBorderStyle=DataGridViewCellBorderStyle.SingleHorizontal;
   grid.ColumnHeadersBorderStyle=DataGridViewHeaderBorderStyle.None;grid.ColumnHeadersHeight=29;grid.RowTemplate.Height=28;
   grid.AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill;
-  foreach(string title in new[]{"№","Стратегия","OK","Ошибки","Н/Д","Ping"}){int i=grid.Columns.Add("c"+grid.Columns.Count,title);grid.Columns[i].FillWeight=new[]{36,252,50,75,48,71}[i];grid.Columns[i].SortMode=DataGridViewColumnSortMode.NotSortable;}
+  foreach(string title in new[]{"№",Tr("Стратегия","Strategy"),"OK",Tr("Ошибки","Errors"),Tr("Н/Д","N/A"),"Ping"}){int i=grid.Columns.Add("c"+grid.Columns.Count,title);grid.Columns[i].FillWeight=new[]{36,252,50,75,48,71}[i];grid.Columns[i].SortMode=DataGridViewColumnSortMode.NotSortable;}
   grid.SelectionChanged+=delegate{ShowResult();};
-  caption=Txt(tests,451,35,"OK — успешные проверки. Н/Д — протокол не поддерживается.",9);
+  caption=Txt(tests,451,35,Tr("OK — успешные проверки. Н/Д — протокол не поддерживается.","OK counts successful checks. N/A means unsupported."),9);
   Add(tests,detail,22,490,560,89);detail.Multiline=true;detail.WordWrap=false;detail.ScrollBars=ScrollBars.Both;detail.ReadOnly=true;detail.BorderStyle=BorderStyle.None;detail.Font=new Font("Consolas",9);
-  Btn(tests,22,592,179,"Папка отчётов",()=>{Directory.CreateDirectory(reportDir);Process.Start("explorer.exe","\""+reportDir+"\"");});
-  apply=Btn(tests,213,592,369,"Выбрать стратегию для запуска",UseResult);apply.Enabled=false;
+  Btn(tests,22,592,179,Tr("Папка отчётов","Report folder"),()=>{Directory.CreateDirectory(reportDir);Process.Start("explorer.exe","\""+reportDir+"\"");});
+  apply=Btn(tests,213,592,369,Tr("Выбрать стратегию для запуска","Select strategy for startup"),UseResult);apply.Enabled=false;
   Palette((string)Registry.GetValue(pref,"Colors",dark)??dark,false);
   RefreshReports(null);
  }
@@ -147,20 +148,20 @@ partial class Tray {
     list.Add(row);
    }
    foreach(Match m in Regex.Matches(Regex.Match(raw,@"(?ms)^=== STRATEGIES THAT FAILED TO START ===\n(.*?)(?:\n\n|\z)").Groups[1].Value,@"(?m)^.+\.bat$"))
-    list.Add(new Row{File=m.Value,Bad=true,Text="Не удалось запустить стратегию. В рейтинг она не входит."});
+    list.Add(new Row{File=m.Value,Bad=true,Text=Tr("Не удалось запустить стратегию. В рейтинг она не входит.","The strategy failed to start and is excluded from the ranking.")});
    var rows=list.OrderBy(x=>x.Bad).ThenByDescending(x=>x.OK).ThenByDescending(x=>dpi?0:x.Extra).ThenBy(x=>x.File).ToList();
-   grid.Columns[5].HeaderText=dpi?"Блок.":"Ping";
+   grid.Columns[5].HeaderText=dpi?Tr("Блок.","Blocked"):"Ping";
    Row prev=null;
    foreach(var r in rows){
     r.Rank=prev!=null&&prev.OK==r.OK&&(dpi||prev.Extra==r.Extra)?prev.Rank:grid.Rows.Count+1;
-    int i=grid.Rows.Add(r.Bad?"—":r.Rank.ToString(),Path.GetFileNameWithoutExtension(r.File),r.Bad?"—":r.OK.ToString(),r.Bad?"Сбой":r.Err.ToString(),r.Bad?"—":r.NA.ToString(),r.Bad?"—":dpi?r.Extra.ToString():r.Extra+"/"+(r.Extra+r.Fail));
+    int i=grid.Rows.Add(r.Bad?"—":r.Rank.ToString(),Path.GetFileNameWithoutExtension(r.File),r.Bad?"—":r.OK.ToString(),r.Bad?Tr("Сбой","Failed"):r.Err.ToString(),r.Bad?"—":r.NA.ToString(),r.Bad?"—":dpi?r.Extra.ToString():r.Extra+"/"+(r.Extra+r.Fail));
     grid.Rows[i].Tag=r;prev=r;
    }
    int first=rows.Count(x=>!x.Bad&&x.Rank==1);
-   summary.Text=(dpi?"DPI":"HTTP")+"   /   "+(first==0?"Нет данных для рейтинга":rows[0].OK==0?"Нет успешных проверок":first>1?"Стратегий на первом месте — "+first:"Лидер — "+Path.GetFileNameWithoutExtension(rows[0].File));
-   caption.Text=dpi?"По числу OK. Блок. — вероятная блокировка. Н/Д — нет поддержки.":"Сначала по числу OK, затем по успешным ping. Н/Д — нет поддержки.";
+   summary.Text=(dpi?"DPI":"HTTP")+"   /   "+(first==0?Tr("Нет данных для рейтинга","No data to rank"):rows[0].OK==0?Tr("Нет успешных проверок","No successful checks"):first>1?Tr("Стратегий на первом месте — ","Strategies tied for first — ")+first:Tr("Лидер — ","Best — ")+Path.GetFileNameWithoutExtension(rows[0].File));
+   caption.Text=dpi?Tr("По числу OK. Блок. — вероятная блокировка. Н/Д — нет поддержки.","Ranked by OK. Blocked means likely blocked. N/A means unsupported."):Tr("Сначала по числу OK, затем по успешным ping. Н/Д — нет поддержки.","Ranked by OK, then successful pings. N/A means unsupported.");
    if(rows.Count>0)grid.CurrentCell=grid.Rows[0].Cells[1];ShowResult();
-  }catch(Exception e){summary.Text="Не удалось прочитать отчёт";detail.Text=e.Message;}
+  }catch(Exception e){summary.Text=Tr("Не удалось прочитать отчёт","Could not read the report");detail.Text=e.Message;}
  }
  Row Selected(){return grid.CurrentRow==null?null:grid.CurrentRow.Tag as Row;}
  void ShowResult(){
@@ -169,12 +170,12 @@ partial class Tray {
  }
  void UseResult(){
   var r=Selected();if(r==null||busy||!profile.Items.Contains(r.File))return;
-  profile.SelectedItem=r.File;Page(null);Note("Выбрана "+r.File+". Для применения включите или переустановите службу.");
+  profile.SelectedItem=r.File;Page(null);Note(Tr("Выбрана ","Selected ")+r.File+Tr(". Для применения включите или переустановите службу.",". Start or reinstall the service to apply."));
  }
  string TestCode(){
   string path=root+@"utils\test zapret.ps1";
   var data=File.ReadAllBytes(path);
-  using(var hash=SHA256.Create())if(BitConverter.ToString(hash.ComputeHash(data)).Replace("-","")!="4A514CACEBC58547677DF5A931D673C2C906E96875F9692100148349389B5C0E")throw new Exception("Файл тестов отличается от версии Zapret 2.0.0.");
+  using(var hash=SHA256.Create())if(BitConverter.ToString(hash.ComputeHash(data)).Replace("-","")!="4A514CACEBC58547677DF5A931D673C2C906E96875F9692100148349389B5C0E")throw new Exception(Tr("Файл тестов отличается от версии Zapret 2.0.0.","The test script differs from the supported Zapret 2.0.0 revision."));
   string s=Encoding.UTF8.GetString(data).TrimStart('\ufeff').Replace("\r\n","\n");
   s=s.Replace("$rootDir = Split-Path $PSScriptRoot","$rootDir = $env:ZT_HOME\n$cancel = [Threading.EventWaitHandle]::OpenExisting($env:ZT_STOP)");
   s=s.Substring(0,s.IndexOf("function Wait-AnyKey"))+"function Wait-AnyKey {param($message)}\n"+s.Substring(s.IndexOf("trap {"));
@@ -221,38 +222,38 @@ if ($batFiles.Count -ne $selected.Count) { throw 'Missing configuration' }
    while((line=p.StandardOutput.ReadLine())!=null){
     if(line.StartsWith("ZTSTEP|")){
      var x=line.Split('|');int i=int.Parse(x[1]);string file=x[2];
-     BeginInvoke((Action)delegate{if(stop!=null&&!stop.WaitOne(0))progress.Text=i+" из "+files.Length+"   ·   "+file;fill.Width=bar.Width*(i-1)/files.Length;});
+     BeginInvoke((Action)delegate{if(stop!=null&&!stop.WaitOne(0))progress.Text=i+Tr(" из "," of ")+files.Length+"   ·   "+file;fill.Width=bar.Width*(i-1)/files.Length;});
     }
     if(line.StartsWith("ZTREPORT|"))report=line.Substring(9);
     if(line.StartsWith("ZTERROR|")||line.Contains("[ERROR]")&&error==null)error=line;
    }
    p.WaitForExit();string err=stderr.Result;
-   if(report==null||!File.Exists(report))throw new Exception(error??(err.Length>0?err.Substring(0,Math.Min(err.Length,1200)):"Тест не создал отчёт. Проверьте curl.exe и доступность адресов."));
+   if(report==null||!File.Exists(report))throw new Exception(error??(err.Length>0?err.Substring(0,Math.Min(err.Length,1200)):Tr("Тест не создал отчёт. Проверьте curl.exe и доступность адресов.","No report was created. Check curl.exe and network connectivity.")));
   }
   return report;
  }
  async void BeginTests(){
   if(busy)return;
   string[] files=choices.CheckedItems.Cast<string>().ToArray();
-  if(files.Length==0){progress.Text="Сначала выберите хотя бы одну стратегию.";return;}
-  if(!known||Installed("zapret")||Active()){progress.Text="Выключите Zapret через «Удалить службы», затем повторите.";return;}
+  if(files.Length==0){progress.Text=Tr("Сначала выберите хотя бы одну стратегию.","Select at least one strategy.");return;}
+  if(!known||Installed("zapret")||Active()){progress.Text=Tr("Выключите Zapret через «Удалить службы», затем повторите.","Click Remove services to stop Zapret, then try again.");return;}
   bool dpi=kind.SelectedIndex==1;
-  if(MessageBox.Show(this,"Стратегий для проверки — "+files.Length+". Отключите VPN. Тест по очереди запустит стратегии и проверит доступ к внешним адресам."+(dpi?" IPSet временно переключится в режим any.":"")+"\n\nНачать проверку?","Тесты Zapret",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return;
+  if(MessageBox.Show(this,Tr("Стратегий для проверки — ","Strategies to test — ")+files.Length+Tr(". Отключите VPN. Тест по очереди запустит стратегии и проверит доступ к внешним адресам.",". Disconnect your VPN. Each strategy will run in turn and connect to external targets.")+(dpi?Tr(" IPSet временно переключится в режим any."," IPSet will temporarily switch to any."):"")+Tr("\n\nНачать проверку?","\n\nStart testing?"),Tr("Тесты Zapret","Zapret tests"),MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return;
   string signal=@"Local\ZTStop"+Guid.NewGuid().ToString("N");
   stop=new EventWaitHandle(false,EventResetMode.ManualReset,signal);
   busy=true;start.Visible=false;cancel.Visible=true;cancel.Enabled=true;
   back.Enabled=history.Enabled=select.Enabled=kind.Enabled=apply.Enabled=toggle.Enabled=quit.Enabled=false;
-  tray.Icon=wait;tray.Text="Zapret • тестирование";progress.Text="Подготовка…";fill.Width=0;
-  grid.Rows.Clear();detail.Clear();summary.Text="Рейтинг появится после завершения теста.";
+  tray.Icon=wait;tray.Text=Tr("Zapret • тестирование","Zapret • testing");progress.Text=Tr("Подготовка…","Preparing…");fill.Width=0;
+  grid.Rows.Clear();detail.Clear();summary.Text=Tr("Рейтинг появится после завершения теста.","Rankings will appear when testing finishes.");
   try{
    string code=TestCode();
    string path=await Task.Run(()=>Worker(code,files,dpi?"dpi":"standard",signal));
    RefreshReports(path);
    bool stopped=stop.WaitOne(0);
    fill.Width=stopped?bar.Width*grid.Rows.Count/files.Length:bar.Width;
-   progress.Text=stopped?"Тест остановлен. Показан частичный результат.":"Тест завершён. Выберите строку для просмотра подробностей.";
+   progress.Text=stopped?Tr("Тест остановлен. Показан частичный результат.","Test stopped. Showing partial results."):Tr("Тест завершён. Выберите строку для просмотра подробностей.","Test complete. Select a row for details.");
    Note(progress.Text);
-  }catch(Exception e){progress.Text="Не удалось завершить тест.";summary.Text="Проверьте сообщение ниже";detail.Text=e.Message;Note(progress.Text);}
+  }catch(Exception e){progress.Text=Tr("Не удалось завершить тест.","Could not complete the test.");summary.Text=Tr("Проверьте сообщение ниже","See the message below");detail.Text=e.Message;Note(progress.Text);}
   finally{
    busy=false;stop.Dispose();stop=null;
    cancel.Visible=false;start.Visible=true;back.Enabled=history.Enabled=select.Enabled=kind.Enabled=quit.Enabled=true;

@@ -1,103 +1,123 @@
 ﻿using System;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Net;
-using System.Text;
 using System.Text.RegularExpressions;
-using System.Windows.Forms;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
-using System.IO.Compression;
+using System.Web.Script.Serialization;
+using System.Windows.Forms;
 
 partial class Tray {
- class OfficialRelease {public string Tag,Url;}
- static string JsonString(string json,string key){
-  string pattern="\""+Regex.Escape(key)+"\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"";
-  var m=Regex.Match(json,pattern);
-  if(!m.Success)throw new IOException("GitHub response is missing "+key+".");
-  return Regex.Unescape(m.Groups[1].Value);
+ const string Project="Flowseal/zapret-discord-youtube";
+ public class Release {
+  public string tag_name {get;set;}
+  public Asset[] assets {get;set;}
  }
- static string OfficialLatest(){
+ public class Asset {
+  public string name {get;set;}
+  public string digest {get;set;}
+  public long size {get;set;}
+ }
+ static string LocalVersion(){
+  var match=Regex.Match(File.ReadAllText(root+"service.bat"),@"(?im)LOCAL_VERSION=v?([0-9]+(?:\.[0-9]+){1,3})");
+  return match.Success?match.Groups[1].Value:Tr("не определена","unknown");
+ }
+ static HttpWebResponse Connect(string url){
   ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
-  var req=(HttpWebRequest)WebRequest.Create("https://api.github.com/repos/bol-van/zapret/releases/latest");
-  req.Timeout=20000;req.UserAgent="ZapretTray/0.1.0";req.Accept="application/vnd.github+json";
-  using(var response=(HttpWebResponse)req.GetResponse())
-  using(var reader=new StreamReader(response.GetResponseStream(),Encoding.UTF8)){
-   string json=reader.ReadToEnd(),tag=JsonString(json,"tag_name"),url=JsonString(json,"tarball_url");
-   if(!Regex.IsMatch(tag,@"\Av[0-9]+(?:\.[0-9]+)*\z")||!url.StartsWith("https://api.github.com/repos/bol-van/zapret/"))
-    throw new IOException("Unexpected latest release response.");
-   return tag+"|"+url;
+  var req=(HttpWebRequest)WebRequest.Create(url);
+  req.UserAgent="ZapretTray";req.Timeout=30000;req.ReadWriteTimeout=30000;
+  return (HttpWebResponse)req.GetResponse();
+ }
+ static Release Latest(){
+  using(var response=Connect("https://api.github.com/repos/"+Project+"/releases/latest"))
+  using(var reader=new StreamReader(response.GetResponseStream())){
+   var release=new JavaScriptSerializer().Deserialize<Release>(reader.ReadToEnd());
+   if(release==null||!Regex.IsMatch(release.tag_name??"", @"\Av?\d+(\.\d+){1,3}\z")||release.assets==null)
+    throw new IOException(Tr("GitHub вернул неизвестный формат релиза.","Unexpected GitHub release format."));
+   return release;
   }
  }
- static string DownloadOfficial(string tag,string url){
-  ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
-  string home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ZapretTray","official");
-  Directory.CreateDirectory(home);
-  string final=Path.Combine(home,tag);
-  if(Directory.Exists(final)&&Directory.GetFiles(final,"zapret-winws*.bat",SearchOption.AllDirectories).Length>0)return FindOfficialBatch(final);
-  string temp=Path.Combine(home,tag+"-"+Guid.NewGuid().ToString("N"));
-  string archive=temp+".tar.gz";Directory.CreateDirectory(temp);
+ static string InstallZip(Release release,string parent){
+  string name="zapret-discord-youtube-"+release.tag_name.TrimStart('v');
+  var asset=release.assets.SingleOrDefault(a=>a.name==name+".zip");
+  if(asset==null||asset.size<=0||asset.size>134217728||!Regex.IsMatch(asset.digest??"",@"^sha256:[a-f0-9]{64}$"))
+   throw new IOException(Tr("В релизе отсутствует подходящий ZIP с контрольной суммой.","The release has no matching ZIP with a checksum."));
+  string id=Guid.NewGuid().ToString("N");
+  string stage=Path.Combine(parent,".zapret-stage-"+id);
+  string dest=Path.Combine(parent,name);
+  if(Directory.Exists(dest))dest+="-"+id.Substring(0,8);
+  Directory.CreateDirectory(stage);
   try{
-   var req=(HttpWebRequest)WebRequest.Create(url);req.Timeout=30000;req.ReadWriteTimeout=30000;req.UserAgent="ZapretTray/0.1.0";
-   using(var response=(HttpWebResponse)req.GetResponse())
-   using(var input=response.GetResponseStream())
-   using(var output=File.Create(archive)){
-    byte[] buffer=new byte[65536];int count;long total=0;
-    while((count=input.Read(buffer,0,buffer.Length))>0){total+=count;if(total>1500000000L)throw new IOException("Archive exceeds 1.5 GB.");output.Write(buffer,0,count);}
+   string archive=Path.Combine(stage,"download.zip");
+   using(var res=Connect("https://github.com/"+Project+"/releases/download/"+release.tag_name+"/"+asset.name))
+   using(var stream=res.GetResponseStream())
+   using(var file=new FileStream(archive,FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None)){
+    byte[] buffer=new byte[65536];int n;
+    while((n=stream.Read(buffer,0,buffer.Length))>0){
+     if(file.Position+n>asset.size)throw new IOException(Tr("Размер архива превышает заявленный.","The archive exceeds the expected size."));
+     file.Write(buffer,0,n);
+    }
+    file.Position=0;
+    using(var sha=SHA256.Create()){
+     string actual=BitConverter.ToString(sha.ComputeHash(file)).Replace("-","").ToLowerInvariant();
+     if(file.Length!=asset.size||"sha256:"+actual!=asset.digest)throw new IOException(Tr("Проверка архива по SHA-256 завершилась ошибкой.","Archive SHA-256 verification failed."));
+    }
    }
-   ExtractTarGzip(archive,temp);
-   string stage=Path.Combine(home,tag+".new-"+Guid.NewGuid().ToString("N"));
-   Directory.CreateDirectory(stage);
-   foreach(string item in Directory.GetFileSystemEntries(temp)){
-    if(item==archive)continue;
-    CopyTree(item,Path.Combine(stage,Path.GetFileName(item)));
+   string unpack=Path.Combine(stage,"files");
+   using(var zip=ZipFile.OpenRead(archive)){
+    if(zip.Entries.Count>10000||zip.Entries.Sum(e=>e.Length)>536870912L)throw new IOException(Tr("Превышен размер распаковки.","The archive exceeds extraction limits."));
+    foreach(var e in zip.Entries)
+     if(e.FullName.Contains(":")||e.FullName.Replace('\\','/').Split('/').Contains("..")||Path.IsPathRooted(e.FullName))
+      throw new IOException(Tr("Некорректный путь в ZIP.","Invalid path in ZIP."));
+    zip.ExtractToDirectory(unpack);
    }
-   if(Directory.Exists(final))Directory.Move(final,final+".previous-"+DateTime.Now.ToString("yyyyMMddHHmmss"));
-   Directory.Move(stage,final);
-   return FindOfficialBatch(final);
-  }finally{try{if(File.Exists(archive))File.Delete(archive);if(Directory.Exists(temp))Directory.Delete(temp,true);}catch{}}
- }
- static string FindOfficialBatch(string root){
-  var files=Directory.GetFiles(root,"zapret-winws*.bat",SearchOption.AllDirectories);
-  if(files.Length==0)throw new IOException("Official Windows strategy batch files were not found in the release archive.");
-  return files.OrderBy(x=>x.Length).First();
- }
- static void CopyTree(string source,string target){
-  if(File.Exists(source)){File.Copy(source,target);return;}
-  Directory.CreateDirectory(target);
-  foreach(string f in Directory.GetFiles(source))File.Copy(f,Path.Combine(target,Path.GetFileName(f)));
-  foreach(string d in Directory.GetDirectories(source))CopyTree(d,Path.Combine(target,Path.GetFileName(d)));
- }
- static void ExtractTarGzip(string path,string target){
-  using(var file=File.OpenRead(path))using(var gzip=new GZipStream(file,CompressionMode.Decompress))using(var reader=new BinaryReader(gzip)){
-   while(true){
-    byte[] h=reader.ReadBytes(512);if(h.Length==0||h.Length!=512||h.All(x=>x==0))break;
-    string name=Ascii(h,0,100),prefix=Ascii(h,345,155);if(prefix!="")name=prefix+"/"+name;
-    char type=(char)h[156];string raw=Ascii(h,124,12).Trim('\0',' ');long size=raw==""?0:Convert.ToInt64(raw,8);
-    name=name.Replace('\\','/');if(name.StartsWith("/")||Regex.IsMatch(name,@"(^|/)\.\.(/|$)"))throw new IOException("Unsafe path in archive.");
-    string full=Path.GetFullPath(Path.Combine(target,name.Replace('/',Path.DirectorySeparatorChar)));
-    if(!full.StartsWith(Path.GetFullPath(target)+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new IOException("Invalid archive path.");
-    if(type=='5')Directory.CreateDirectory(full);
-    else if(type=='0'||type=='\0'){
-     Directory.CreateDirectory(Path.GetDirectoryName(full));
-     using(var dest=File.Create(full)){long left=size;byte[] b=new byte[65536];while(left>0){int n=gzip.Read(b,0,(int)Math.Min(left,b.Length));if(n<=0)throw new IOException("Truncated archive.");dest.Write(b,0,n);left-=n;}}
-    }else if(size>0){long left=size;byte[] b=new byte[8192];while(left>0){int n=gzip.Read(b,0,(int)Math.Min(left,b.Length));if(n<=0)throw new IOException("Truncated archive.");left-=n;}}
-    int pad=(int)((512-size%512)%512);if(pad>0){byte[] skip=new byte[pad];int got=0;while(got<pad){int n=gzip.Read(skip,got,pad-got);if(n<=0)throw new IOException("Truncated archive.");got+=n;}}
-   }
+   string folder=Path.Combine(unpack,name);
+   if(!ValidRoot(folder))folder=unpack;
+   if(!ValidRoot(folder)||!Directory.GetFiles(folder,"general*.bat").Any()||
+      !Directory.GetFiles(Path.Combine(folder,"bin"),"winws*.exe").Any())
+    throw new IOException(Tr("В ZIP отсутствуют необходимые файлы Windows-сборки.","The ZIP is missing required Windows files."));
+   Directory.Move(folder,dest);
+   return dest+Path.DirectorySeparatorChar;
+  }finally{
+   try{Directory.Delete(stage,true);}catch(IOException){}catch(UnauthorizedAccessException){}
   }
  }
- static string Ascii(byte[] data,int offset,int length){int n=0;while(n<length&&data[offset+n]!=0)n++;return Encoding.ASCII.GetString(data,offset,n);}
- async void InstallOfficial(){
+ async void InstallOfficial(){await CheckFlowseal(true);}
+ async Task CheckFlowseal(bool install){
   if(busy)return;
-  busy=true;footer.Text="Checking the latest official Zapret release…";
+  busy=true;
+  foreach(Control c in Controls)if(c is Button||c==profile)c.Enabled=false;
+  toggle.Enabled=quit.Enabled=false;
+  string result=Tr("Обновление отменено.","Update canceled.");
   try{
-   string[] release=(await Task.Run(()=>OfficialLatest())).Split('|');
-   if(MessageBox.Show(this,"Download and extract official Zapret "+release[0]+"? The panel will select its Windows strategy folder.","Official Zapret update",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return;
-   footer.Text="Downloading and extracting "+release[0]+"…";
-   string batch=await Task.Run(()=>DownloadOfficial(release[0],release[1]));
-   string dir=Path.GetDirectoryName(batch);
-   SwitchInstallation(dir);
-   MessageBox.Show(this,"Zapret "+release[0]+" is downloaded and selected.\r\nReview the official Windows strategy batch in the selected installation before installing its service.","Zapret Tray",MessageBoxButtons.OK,MessageBoxIcon.Information);
-  }catch(Exception e){MessageBox.Show(this,"Official Zapret download failed.\r\n"+e.Message,"Zapret Tray",MessageBoxButtons.OK,MessageBoxIcon.Error);}
-  finally{busy=false;UpdateState();}
+   string local=LocalVersion();
+   footer.Text=Tr("Flowseal · установлена ","Flowseal · installed ")+local+Tr(" · проверка GitHub…"," · checking GitHub…");
+   var release=await Task.Run(()=>Latest());
+   string latest=release.tag_name.TrimStart('v');
+   string comparison=Tr("Flowseal · установлена ","Flowseal · installed ")+local+Tr(" · доступна "," · available ")+latest;
+   Version current;
+   bool knownVersion=Version.TryParse(local,out current);
+   if(knownVersion&&current>=new Version(latest)){
+    result=current.Equals(new Version(latest))?Tr("Flowseal · установлена последняя версия ","Flowseal · already up to date · ")+local+".":comparison+Tr(". Понижение версии пропущено.",". Downgrade skipped.");
+    return;
+   }
+   if(!install){result=comparison+Tr(". Нажмите «Обновить Zapret».",". Click Update Zapret.");return;}
+   if(MessageBox.Show(this,comparison+Tr("\r\nСкачать ZIP со стратегиями и выбрать новую папку?","\r\nDownload the strategy ZIP and switch to the new folder?"),Tr("Обновить Zapret","Update Zapret"),MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
+   footer.Text="Flowseal · "+local+" → "+latest+Tr(" · загрузка и проверка ZIP…"," · downloading and verifying ZIP…");
+   string parent=Directory.GetParent(root.TrimEnd('\\')).FullName;
+   string path=await Task.Run(()=>InstallZip(release,parent));
+   SwitchInstallation(path);
+   result=Tr("Выбрана сборка Flowseal ","Selected Flowseal ")+latest+". "+(active?Tr("Работает прежняя служба. Для перехода переустановите её.","The previous service is active. Reinstall it to switch."):Tr("Папка выбрана.","Folder selected."));
+   if(!Compatible())result+=Tr(" Управление через штатный Service."," Use the original Service menu.");
+  }catch(Exception e){
+   result=Tr("Обновление Flowseal завершилось ошибкой.","Flowseal update failed.");
+   MessageBox.Show(this,result+"\r\n"+e.Message,"Zapret Tray");
+  }finally{
+   busy=false;
+   foreach(Control c in Controls)if(c is Button||c==profile)c.Enabled=true;
+   quit.Enabled=true;UpdateState();Note(result);
+  }
  }
 }

@@ -1,22 +1,12 @@
-﻿# v0.1.0
+# Zapret Tray v0.3.0
 
-Initial release of Zapret Tray, a Windows convenience interface for an existing Zapret installation.
+- Switch between English and Russian from the tray menu or Appearance. The panel remembers your choice.
+- See the panel version in the window title.
+- Update the Flowseal Windows package from the main window. The updater now checks the installed version, verifies the release ZIP and selects the extracted folder.
+- Keep the Appearance and Stop Zapret buttons separate.
 
-## Included
+Russian is the default. Right-click the tray icon and choose **English** to switch. Windows messages and upstream diagnostics may use their own language.
 
-- Service controls and system tray integration.
-- Installation discovery and manual service.bat selection.
-- Integrated filter, port, YouTube WS, and active fake settings.
-- Theme presets and custom colors.
-- Embedded strategy tests with progress, rankings, and saved reports.
-- Hosts and IPSet updates.
-- Embedded status and diagnostics.
-- Download, extract, and select the latest official bol-van/zapret release automatically.
+Integrated controls target the supported Flowseal 2.0.0 script revision. Other revisions open their original Service menu. A running service needs to be reinstalled to switch to the new installation.
 
-## Requirements
-
-Windows x64, .NET Framework 4.8, administrator privileges, and a separately extracted Zapret installation.
-
-Integrated controls target the specific Zapret 2.0.0 script revision documented in the README. Other script revisions use their original Service menu. The application interface is currently Russian.
-
-Download ZapretTray.exe and follow the README to choose your installation. The executable is unsigned. SHA256SUMS.txt contains the executable's checksum.
+Download ZapretTray.exe for Windows x64. SHA256SUMS.txt contains the checksum.

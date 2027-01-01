@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Windows.Forms;
 using System.Text;
@@ -15,7 +15,7 @@ partial class Tray {
   s=s.Replace("    call :PrintYellow \"[?] winws2.exe is not running", "    call :ztAsk driver\r\n    if /i not \"!CHOICE!\"==\"Y\" goto ztAfterDriver\r\n    call :PrintYellow \"[?] winws2.exe is not running")
      .Replace(":: Conflicting bypasses",":ztAfterDriver\r\n:: Conflicting bypasses");
   if(!s.Contains("call :ztAsk cache")||!s.Contains("call :ztAsk conflicts")||!s.Contains("call :ztAsk driver")||!s.Contains("call :ztAsk tcp"))
-   throw new Exception("Не удалось подготовить диагностику.");
+   throw new Exception(Tr("Не удалось подготовить диагностику.","Could not prepare diagnostics."));
   return s+@"
 :ztAsk
 set ""CHOICE=N""
@@ -27,13 +27,13 @@ exit /b
  }
  bool Consent(string key){
   string message;
-  if(key=="tcp")message="TCP timestamps отключены. Включить их в настройках Windows?";
-  else if(key=="driver")message="WinDivert активен без winws2. Остановить и удалить драйвер WinDivert? Если это не удастся, диагностика также попытается удалить службу GoodbyeDPI. Это может повлиять на другие программы.";
-  else if(key.StartsWith("conflicts "))message="Удалить конфликтующие службы "+key.Substring(10)+", а также WinDivert и WinDivert14? Это может прервать работу других программ.";
-  else if(key=="cache")message="Закрыть Discord и очистить его кэш для всех установленных версий (Stable, PTB, Canary, Development)?";
+  if(key=="tcp")message=Tr("TCP timestamps отключены. Включить их в настройках Windows?","TCP timestamps are off. Enable them in Windows?");
+  else if(key=="driver")message=Tr("WinDivert активен без winws2. Остановить и удалить драйвер WinDivert? Если это не удастся, диагностика также попытается удалить службу GoodbyeDPI. Это может повлиять на другие программы.","WinDivert is active without winws2. Stop and remove WinDivert? If removal fails, diagnostics will also try to remove GoodbyeDPI. This may affect other applications.");
+  else if(key.StartsWith("conflicts "))message=Tr("Удалить конфликтующие службы ","Remove these conflicting services — ")+key.Substring(10)+Tr(", а также WinDivert и WinDivert14? Это может прервать работу других программ."," — along with WinDivert and WinDivert14? This may interrupt other applications.");
+  else if(key=="cache")message=Tr("Закрыть Discord и очистить его кэш для всех установленных версий (Stable, PTB, Canary, Development)?","Close Discord and clear the cache for all installed editions (Stable, PTB, Canary, Development)?");
   else return false;
   Reveal();
-  return MessageBox.Show(this,message,"Диагностика Zapret",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes;
+  return MessageBox.Show(this,message,Tr("Диагностика Zapret","Zapret diagnostics"),MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes;
  }
  string ReadDiagnostics(Process p){
   var text=new StringBuilder();string line;

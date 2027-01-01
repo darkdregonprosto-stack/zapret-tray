@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -20,18 +20,18 @@ partial class Tray : Form {
  static string root=@"C:\Zapret\zapret-discord-youtube-2.0.0\";
  const string key=@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\zapret";
  const string pref=@"HKEY_CURRENT_USER\Software\ZapretTray";
- static string[] actions={"Выход","Установить службу","Удалить службы","Проверить статус","Игровой фильтр","Фильтр IPSet","Автопроверка обновлений","YouTube WS","Заменить активные фейки","Обновить IPSet","Обновить hosts","Проверить обновления","Диагностика","Тесты стратегий"};
+ readonly string[] actions={Tr("Выход","Exit"),Tr("Установить службу","Install service"),Tr("Удалить службы","Remove services"),Tr("Проверить статус","Check status"),Tr("Игровой фильтр","Game filter"),Tr("Фильтр IPSet","IPSet filter"),Tr("Автопроверка обновлений","Auto-check for updates"),"YouTube WS",Tr("Заменить активные фейки","Replace active fakes"),Tr("Обновить IPSet","Update IPSet"),Tr("Обновить hosts","Update hosts"),Tr("Проверить обновления","Check for updates"),Tr("Диагностика","Diagnostics"),Tr("Тесты стратегий","Strategy tests")};
  static string[] labels={"","service_install","service_remove","service_status","game_switch","ipset_switch","check_updates_switch","youtube_ws_switch","replace_active_fakes","ipset_update","hosts_update","service_check_updates","service_diagnostics","run_tests"};
  static string Script(int n,string file){
   byte[] data=File.ReadAllBytes(root+"service.bat");
   using(var hash=SHA256.Create())
    if(BitConverter.ToString(hash.ComputeHash(data)).Replace("-","")!="B3882E9B22B4015C0415CF7A6541A9C9378E4E86F43ED3A3F82C5CF396F01ACB")
-    throw new Exception("service.bat изменился. Для этой сборки нужна исходная версия 2.0.0.");
+    throw new Exception(Tr("service.bat изменился. Для этой сборки нужна исходная версия 2.0.0.","The service.bat file differs from the supported 2.0.0 revision."));
   string s=Encoding.GetEncoding(28591).GetString(data);
   int a=s.IndexOf("\n:menu"), b=s.IndexOf("set \"menu_choice=null\""),c=s.IndexOf(":: LOAD USER LISTS");
   s=s.Substring(0,a)+"\r\n"+s.Substring(a+6,b-a-6)+"goto "+labels[n]+"\r\n:menu\r\nexit /b\r\n"+s.Substring(c);
   if(n==1){
-   if(!Regex.IsMatch(file,@"\Ageneral[ A-Za-z0-9()_-]*\.bat\z") || !File.Exists(root+file)) throw new Exception("Стратегия не найдена.");
+   if(!Regex.IsMatch(file,@"\Ageneral[ A-Za-z0-9()_-]*\.bat\z") || !File.Exists(root+file)) throw new Exception(Tr("Стратегия не найдена.","Strategy not found."));
    a=s.IndexOf(":: Searching for"); b=s.IndexOf(":: Parsing args");
    s=s.Substring(0,a)+"set \"choice=1\"\r\nset \"file1="+file+"\"\r\nset \"selectedFile="+file+"\"\r\n"+s.Substring(b);
   }
@@ -84,7 +84,7 @@ partial class Tray : Form {
  static Color ink=Color.FromArgb(29,43,66),muted=Color.FromArgb(79,98,122),blue=Color.FromArgb(35,85,199),green=Color.FromArgb(0,132,93),red=Color.FromArgb(180,56,54);
  Icon off=Badge(muted),on=Badge(green),wait=Badge(Color.DarkOrange);
  NotifyIcon tray=new NotifyIcon();
- ToolStripMenuItem toggle=new ToolStripMenuItem(),quit=new ToolStripMenuItem("Выйти из панели");
+ ToolStripMenuItem toggle=new ToolStripMenuItem(),quit=new ToolStripMenuItem(Tr("Выйти из панели","Exit panel"));
  Button power;
  Button[] buttons=new Button[14];
  Label state,details,footer;
@@ -107,41 +107,54 @@ partial class Tray : Form {
  Tray(){
   root=SelectRoot(); gameFile=root+@"utils\game_filter.enabled";wsFile=root+@"utils\youtube_ws.enabled";ipFile=root+@"lists\ipset-all.txt";ipBackup=ipFile+".backup";dcFile=root+@"bin\ACTIVE_DISCORD_UDP.bin";playFile=root+@"bin\ACTIVE_GAME_UDP.bin";reportDir=root+@"utils\test results";
   SuspendLayout();DoubleBuffered=true;AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
-  Text="Zapret  •  Панель управления";ClientSize=new Size(604,646);FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(239,243,249);
-  L(22,10,222,38,"Zapret",16,true);
-  B(230,14,180,34,"Обновить Zapret",InstallOfficial);
-  B(258,58,162,34,"Оформление",()=>Page(theme));
-  B(422,14,160,34,"Скрыть в трей",Hide);
-  state=L(22,59,326,38,"Проверка…",17,true);
+  Text=Tr("Zapret  •  Панель управления","Zapret • Control panel");ClientSize=new Size(604,646);FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(239,243,249);
+  Text+=" v0.3.0";
+  L(22,10,105,38,"Zapret",14,true);
+  B(132,14,172,34,Tr("Обновить Zapret","Update Zapret"),InstallOfficial);
+  B(311,14,132,34,Tr("Оформление","Appearance"),()=>Page(theme));
+  B(450,14,132,34,Tr("Скрыть в трей","Hide to tray"),Hide);
+  state=L(22,59,326,38,Tr("Проверка…","Checking…"),17,true);
   details=L(23,97,552,28,"",10);details.ForeColor=muted;
   power=B(365,58,217,40,"",Switch);power.ForeColor=Color.White;
-  L(23,133,142,32,"Стратегия",11,true);
+  L(23,133,142,32,Tr("Стратегия","Strategy"),11,true);
   Put(profile,164,134,418,32,"",11,false);profile.DropDownStyle=ComboBoxStyle.DropDownList;
   var files=Directory.GetFiles(root,"general*.bat").Select(x=>Path.GetFileName(x)).OrderBy(x=>x=="general.bat"?"":Regex.Replace(x,@"\d+",m=>m.Value.PadLeft(8,'0'))).ToArray();
-  if(files.Length==0)throw new Exception("Не найдены файлы стратегий.");
+  if(files.Length==0)throw new Exception(Tr("Не найдены файлы стратегий.","No strategy files found."));
   profile.Items.AddRange(files);
   string saved=Current();saved=saved==""?(string)Registry.GetValue(pref,"Profile","general.bat")??"general.bat":saved+".bat";
   profile.SelectedIndex=Math.Max(0,profile.Items.IndexOf(saved));
   profile.FlatStyle=FlatStyle.Flat;
   profile.SelectedIndexChanged+=delegate{if(profile.SelectedItem!=null)Registry.SetValue(pref,"Profile",(string)profile.SelectedItem);};
   for(int i=1;i<=3;i++)ActionButton(i,22+(i-1)*189,181,i==3?182:181);
-  L(22,235,266,32,"Настройки",12,true);L(306,235,270,32,"Обновления и проверка",12,true);
+  L(22,235,266,32,Tr("Настройки","Settings"),12,true);L(306,235,270,32,Tr("Обновления и проверка","Updates and checks"),12,true);
   for(int i=4;i<=13;i++)ActionButton(i,i<9?22:306,274+(i-4)%5*47,276);
   footer=L(22,511,560,48,"",10);footer.ForeColor=muted;
-  L(22,560,560,30,"Левый клик по значку — вкл. / выкл.     Правый — меню.",10).ForeColor=muted;
-  B(22,598,180,34,"Папка Zapret",()=>Process.Start("explorer.exe",root));
-  B(212,598,180,34,"Версия / папка",ChangeRoot);
-  B(402,598,180,34,"Выйти из панели",LeaveApp);
+  L(22,560,560,30,Tr("Левый клик по значку — вкл. / выкл.     Правый — меню.","Left-click the tray icon to toggle Zapret. Right-click for the menu."),10).ForeColor=muted;
+  B(22,598,180,34,Tr("Папка Zapret","Zapret folder"),()=>Process.Start("explorer.exe",root));
+  B(212,598,180,34,Tr("Версия / папка","Version / folder"),ChangeRoot);
+  B(402,598,180,34,Tr("Выйти из панели","Exit panel"),LeaveApp);
   var menu=new ContextMenuStrip();
-  menu.Items.Add("Тесты стратегий",null,delegate{Reveal();if(!busy)Page(tests);});
-  menu.Items.Add("Открыть панель",null,delegate{Reveal();});menu.Items.Add(toggle);toggle.Click+=delegate{Switch();};
+  menu.Items.Add(Tr("Тесты стратегий","Strategy tests"),null,delegate{Reveal();if(!busy)Page(tests);});
+  menu.Items.Add(Tr("Открыть панель","Open panel"),null,delegate{Reveal();});menu.Items.Add(toggle);toggle.Click+=delegate{Switch();};
   menu.Items.Add(new ToolStripSeparator());menu.Items.Add(quit);quit.Click+=delegate{LeaveApp();};
+  menu.Items.Insert(0,new ToolStripMenuItem(English?"Русский":"English",null,delegate{SwitchLanguage();}));
   tray.ContextMenuStrip=menu;tray.MouseClick+=(s,e)=>{if(e.Button==MouseButtons.Left)Switch();};
   FormClosing+=(s,e)=>{if(!leaving&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();}};
   Resize+=delegate{if(WindowState==FormWindowState.Minimized)Hide();};
   FormClosed+=delegate{timer.Stop();tray.Visible=false;tray.Dispose();};
   timer.Tick+=delegate{if(!busy)UpdateState();};
   BuildPages();ResumeLayout(true);UpdateState();tray.Visible=true;timer.Start();
+ }
+ static bool English, reopen;
+ static string Tr(string russian,string english){
+  return English ? english : russian;
+ }
+ void SwitchLanguage(){
+  if(busy)return;
+  Registry.SetValue(pref,"Language",English?"ru":"en");
+  English=!English;
+  reopen=true;
+  LeaveApp();
  }
  void LeaveApp(){if(!busy){leaving=true;Close();}}
  void Reveal(){Show();WindowState=FormWindowState.Normal;Activate();}
@@ -161,33 +174,34 @@ partial class Tray : Form {
    active=Active();known=true;
    bool installed=Installed("zapret"),residue=!active&&Driver();
    string current=Current();
-   state.Text=active?"Zapret включён":installed?"Служба остановлена":"Zapret выключен";
+   state.Text=active?Tr("Zapret включён","Zapret is on"):installed?Tr("Служба остановлена","Service stopped"):Tr("Zapret выключен","Zapret is off");
    state.ForeColor=active?green:muted;
-   details.Text=residue?"WinDivert остался в системе. Проверьте статус перед запуском VPN.":current!=""?"Установлена стратегия   "+current:active?"Запущен процесс без сохранённой стратегии":"Включение установит службу с автозапуском Windows.";
-   power.Text=active?"Остановить Zapret":"Включить Zapret";
+   details.Text=residue?Tr("WinDivert остался в системе. Проверьте статус перед запуском VPN.","WinDivert is still installed. Check status before starting your VPN."):current!=""?Tr("Установлена стратегия   ","Installed strategy   ")+current:active?Tr("Запущен процесс без сохранённой стратегии","Running without a saved strategy"):Tr("Включение установит службу с автозапуском Windows.","Starting Zapret installs a service that starts with Windows.");
+   power.Text=active?Tr("Остановить Zapret","Stop Zapret"):Tr("Включить Zapret","Start Zapret");
    Accent(power,active?red:blue);
-   buttons[1].Text=installed?"Переустановить":actions[1];
+   buttons[1].Text=installed?Tr("Переустановить","Reinstall"):actions[1];
    toggle.Text=power.Text;
    tray.Text=state.Text;Icon badge=active?on:off;if(tray.Icon!=badge)tray.Icon=Icon=badge;
-   buttons[4].Text=actions[4]+"  ·  "+Mode("game_filter","выкл.");
+   buttons[4].Text=actions[4]+"  ·  "+Mode("game_filter",Tr("выкл.","off"));
    string ip=root+@"lists\ipset-all.txt";
-   buttons[5].Text=actions[5]+"  ·  "+(!File.Exists(ip)?"нет файла":new FileInfo(ip).Length==0?"any":File.ReadLines(ip).Any(x=>x.Contains("203.0.113.113/32"))?"none":"loaded");
-   buttons[6].Text="Автопроверка  ·  "+(File.Exists(root+@"utils\check_updates.enabled")?"вкл.":"выкл.");
+   buttons[5].Text=actions[5]+"  ·  "+(!File.Exists(ip)?Tr("нет файла","missing"):new FileInfo(ip).Length==0?"any":File.ReadLines(ip).Any(x=>x.Contains("203.0.113.113/32"))?"none":"loaded");
+   buttons[6].Text=Tr("Автопроверка  ·  ","Auto-check  ·  ")+(File.Exists(root+@"utils\check_updates.enabled")?Tr("вкл.","on"):Tr("выкл.","off"));
    buttons[7].Text=actions[7]+"  ·  "+Mode("youtube_ws","ws-disorder");
-   if(footer.Text=="")footer.Text="Выключение удаляет службы Zapret и WinDivert, как Remove Services. Закрытие окна оставляет панель в трее.";
-  }catch(Exception e){known=false;state.Text="Статус неизвестен";details.Text=e.Message;tray.Icon=off;tray.Text="Zapret • статус неизвестен";}
+   if(footer.Text=="")footer.Text=Tr("Выключение удаляет службы Zapret и WinDivert, как Remove Services. Закрытие окна оставляет панель в трее.","Stopping removes the Zapret and WinDivert services. Closing the window keeps the panel in the tray.");
+  }catch(Exception e){known=false;state.Text=Tr("Статус неизвестен","Status unknown");details.Text=e.Message;tray.Icon=off;tray.Text=Tr("Zapret • статус неизвестен","Zapret • status unknown");}
   toggle.Enabled=power.Enabled=known;
  }
  async void Run(int n){
   if(busy)return;
+  if(n==11){await CheckFlowseal(false);return;}
   if(!Compatible()){OpenOriginal();return;}
   if(n==13){Page(tests);return;}
   if(n==4||n==5||n==7||n==8){
-   try{OpenSettings(n);}catch(Exception e){MessageBox.Show(this,e.Message,"Настройки Zapret");}
+   try{OpenSettings(n);}catch(Exception e){MessageBox.Show(this,e.Message,Tr("Настройки Zapret","Zapret settings"));}
    return;
   }
-  if(n==9&&MessageBox.Show(this,"Загрузить список Flowseal и включить режим loaded? Текущий список будет заменён.","Обновить IPSet",MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return;
-  if(n==12){ShowReport(n,"Выполняется диагностика…\r\n");goBack.Enabled=false;}
+  if(n==9&&MessageBox.Show(this,Tr("Загрузить список Flowseal и включить режим loaded? Текущий список будет заменён.","Download the Flowseal list and switch to loaded mode? This replaces the current list."),Tr("Обновить IPSet","Update IPSet"),MessageBoxButtons.YesNo,MessageBoxIcon.Question)!=DialogResult.Yes)return;
+  if(n==12){ShowReport(n,Tr("Выполняется диагностика…\r\n","Running diagnostics…\r\n"));goBack.Enabled=false;}
   string chosen=(string)profile.SelectedItem;
   if(n==2){
    string prev=Current()+".bat";
@@ -196,21 +210,13 @@ partial class Tray : Form {
   }
   busy=true;foreach(Control c in Controls)if(c is Button || c==profile)c.Enabled=false;
   toggle.Enabled=quit.Enabled=false;
-  state.Text="Выполняется…";state.ForeColor=muted;tray.Icon=wait;tray.Text="Zapret • "+actions[n];
+  state.Text=Tr("Выполняется…","Working…");state.ForeColor=muted;tray.Icon=wait;tray.Text="Zapret • "+actions[n];
   footer.Text=actions[n]+"…";
   string result="",log="";
   try{
    bool before=File.Exists(root+@"utils\check_updates.enabled");
-   if(n==3){ShowReport(n,StatusReport());result="Статус обновлён.";return;}
+   if(n==3){ShowReport(n,StatusReport());result=Tr("Статус обновлён.","Status updated.");return;}
    if(n==9){result=await Task.Run(()=>UpdateList());return;}
-   if(n==11){
-    string version=(await Task.Run(()=>Fetch("main/.service/version.txt"))).Trim();
-    if(!Regex.IsMatch(version,@"^v?[0-9]+(\.[0-9]+){1,3}([.-][a-zA-Z0-9-]+)*$"))throw new IOException("Не удалось прочитать номер версии.");
-    bool same=version.TrimStart('v')=="2.0.0";
-    result=same?"Установлена актуальная версия Zapret.":"Версия на GitHub — "+version+".";
-    ShowReport(n,"Установленная версия Zapret   —   2.0.0\r\nВерсия на GitHub   —   "+version+"\r\n\r\n"+(same?result:"Открыть страницу релиза можно кнопкой ниже. Установка обновления вручную может потребовать обновить панель."),true);
-    return;
-   }
    if(n==10){result=await Task.Run(()=>UpdateHosts());return;}
    log=await Task.Run(()=>Execute(n,chosen));
    if(n<=2){
@@ -223,13 +229,13 @@ partial class Tray : Form {
      }else done=!Active()&&!Installed("zapret")&&!Driver();
      if(done)break;
     }
-    if(!done)throw new Exception(n==1?"Не удалось подтвердить запуск службы.":"Не все службы или процессы остановлены. Проверьте статус до запуска VPN.");
+    if(!done)throw new Exception(n==1?Tr("Не удалось подтвердить запуск службы.","Could not confirm service startup."):Tr("Не все службы или процессы остановлены. Проверьте статус до запуска VPN.","Some services or processes are still active. Check status before starting your VPN."));
     if(n==1)Registry.SetValue(pref,"Profile",chosen);
-    result=n==1?"Zapret включён. Стратегия — "+chosen:"Zapret и WinDivert отключены. Можно запускать VPN.";
+    result=n==1?Tr("Zapret включён. Стратегия — ","Zapret started. Strategy — ")+chosen:Tr("Zapret и WinDivert отключены. Можно запускать VPN.","Zapret and WinDivert stopped. You can start your VPN.");
    }else if(n==6){
-    if(before==File.Exists(root+@"utils\check_updates.enabled"))throw new Exception("Настройка не изменилась.");
-    result="Автоматическая проверка обновлений "+(before?"отключена.":"включена.");
-   }else if(n==12){result="Диагностика завершена.";ShowReport(n,log.Trim());}
+    if(before==File.Exists(root+@"utils\check_updates.enabled"))throw new Exception(Tr("Настройка не изменилась.","The setting did not change."));
+    result=Tr("Автоматическая проверка обновлений ","Automatic update checks ")+(before?Tr("отключена.","disabled."):Tr("включена.","enabled."));
+   }else if(n==12){result=Tr("Диагностика завершена.","Diagnostics complete.");ShowReport(n,log.Trim());}
   }catch(Exception ex){
    result=ex.Message;if(n==12)output.Text+=Environment.NewLine+result;
    Reveal();
@@ -244,9 +250,14 @@ partial class Tray : Form {
    bool first;
    using(var show=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,@"Local\ZapretTray200Open",out first)){
     if(!first){show.Set();return;}
-    var panel=new Tray();
+    English=string.Equals(Registry.GetValue(pref,"Language","ru") as string,"en");
+    do {
+     reopen=false;
+     using(var panel=new Tray()){
     panel.timer.Tick+=delegate{if(show.WaitOne(0))panel.Reveal();};
-    Application.Run(panel);
+      Application.Run(panel);
+     }
+    } while(reopen);
    }
   }catch(OperationCanceledException){}catch(Exception e){MessageBox.Show(e.Message,"Zapret Tray");}
  }
