@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -126,7 +126,7 @@ partial class Tray : Form {
   profile.FlatStyle=FlatStyle.Flat;
   profile.SelectedIndexChanged+=delegate{if(profile.SelectedItem!=null)Registry.SetValue(pref,"Profile",(string)profile.SelectedItem);};
   for(int i=1;i<=3;i++)ActionButton(i,22+(i-1)*189,181,i==3?182:181);
-  L(22,235,266,32,Tr("Настройки","Settings"),12,true);L(306,235,270,32,Tr("Обновления и проверка","Updates and checks"),12,true);
+  B(22,235,266,32,Tr("Настройки","Settings"),()=>Page(theme));L(306,235,270,32,Tr("Обновления и проверка","Updates and checks"),12,true);
   for(int i=4;i<=13;i++)ActionButton(i,i<9?22:306,274+(i-4)%5*47,276);
   footer=L(22,511,560,48,"",10);footer.ForeColor=muted;
   L(22,560,560,30,Tr("Левый клик по значку — вкл. / выкл.     Правый — меню.","Left-click the tray icon to toggle Zapret. Right-click for the menu."),10).ForeColor=muted;
