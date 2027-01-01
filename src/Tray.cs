@@ -107,8 +107,8 @@ partial class Tray : Form {
  Tray(){
   root=SelectRoot(); gameFile=root+@"utils\game_filter.enabled";wsFile=root+@"utils\youtube_ws.enabled";ipFile=root+@"lists\ipset-all.txt";ipBackup=ipFile+".backup";dcFile=root+@"bin\ACTIVE_DISCORD_UDP.bin";playFile=root+@"bin\ACTIVE_GAME_UDP.bin";reportDir=root+@"utils\test results";
   SuspendLayout();DoubleBuffered=true;AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
-  Text="Zapret Tray v0.1.0";ClientSize=new Size(604,646);FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(239,243,249);
-  L(22,10,222,38,"Zapret v0.1.0",16,true);
+  Text="Zapret  •  Панель управления";ClientSize=new Size(604,646);FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(239,243,249);
+  L(22,10,222,38,"Zapret",16,true);
   B(258,14,162,34,"Оформление",()=>Page(theme));
   B(432,14,150,34,"Скрыть в трей",Hide);
   state=L(22,59,326,38,"Проверка…",17,true);

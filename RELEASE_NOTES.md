@@ -1,4 +1,4 @@
-# v0.1.0
+﻿# v0.1.0
 
 Initial release of Zapret Tray, a Windows convenience interface for an existing Zapret installation.
 
@@ -11,6 +11,7 @@ Initial release of Zapret Tray, a Windows convenience interface for an existing 
 - Embedded strategy tests with progress, rankings, and saved reports.
 - Hosts and IPSet updates.
 - Embedded status and diagnostics.
+- Download, extract, and select the latest official bol-van/zapret release automatically.
 
 ## Requirements
 

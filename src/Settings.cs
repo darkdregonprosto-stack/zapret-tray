@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -27,6 +27,7 @@ partial class Tray {
  }
  void SettingsUI(){
   Txt(settings,10,42,"Настройки Zapret",16,true).Width=360;
+  Btn(settings,22,538,560,"Скачать и выбрать официальный Zapret",InstallOfficial);
   Btn(settings,424,14,158,"Отмена",()=>Page(null));
   Txt(settings,69,32,"Игровой фильтр",12,true).Width=224;
   game=ListAt(251,72,331,new[]{"Отключён","TCP и UDP","Только TCP","Только UDP"});
@@ -203,3 +204,5 @@ partial class Tray {
   reportTitle.Text=actions[n];output.Text=text;output.SelectionStart=0;output.ScrollToCaret();web.Visible=link;Page(report);
  }
 }
+
+
