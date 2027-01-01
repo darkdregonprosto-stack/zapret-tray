@@ -1,5 +1,6 @@
-﻿# Zapret Tray v0.3.2
+# Zapret Tray v0.3.3
 
 - Added an Appearance setting to launch Zapret Tray when the current Windows user signs in.
-- Added a visible Settings button to the main window.\n- The startup setting can be switched on or off in Appearance and is saved per user.
-- Startup points to the executable currently running.
+- Added a Settings control for optional update checks at application startup. If a newer release is found, the panel asks before opening its GitHub download page.
+- A newer application build closes an older Zapret Tray process before starting.
+- Settings remains available from the main window.

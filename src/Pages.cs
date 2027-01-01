@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 using System.IO;
@@ -16,7 +16,7 @@ partial class Tray {
  Panel theme=new Panel(),tests=new Panel(),pick=new Panel();
  Color bg,tile;
  Button[] swatch=new Button[4];
- Button start,cancel,apply,select,back,autoStartButton;
+ Button start,cancel,apply,select,back,autoStartButton,autoCheckButton;
  Label progress,summary,caption;
  Panel bar,fill;
  DataGridView grid=new DataGridView();
@@ -89,7 +89,8 @@ partial class Tray {
   }
   Txt(theme,472,60,Tr("Нажмите на цвет, чтобы изменить его. Панель запомнит палитру для следующего запуска.","Click a color to change it. Your palette will be saved for the next launch."));
   Btn(theme,300,578,282,English?"Язык · Русский":"Language · English",SwitchLanguage);
-  autoStartButton=Btn(theme,22,524,560,"",ToggleAutoStart);
+  autoStartButton=Btn(theme,22,510,560,"",ToggleAutoStart);
+  autoCheckButton=Btn(theme,22,552,560,"",ToggleAutoCheck);
   Btn(theme,22,578,260,Tr("Вернуть тёмную тему","Restore dark theme"),()=>Palette(dark));
   Txt(pick,14,42,Tr("Выбор стратегий","Select strategies"),16,true);
   Add(pick,choices,22,72,560,480);choices.CheckOnClick=true;choices.BorderStyle=BorderStyle.None;
@@ -121,6 +122,7 @@ partial class Tray {
   apply=Btn(tests,213,592,369,Tr("Выбрать стратегию для запуска","Select strategy for startup"),UseResult);apply.Enabled=false;
   Palette((string)Registry.GetValue(pref,"Colors",dark)??dark,false);
   UpdateAutoStartLabel();
+  UpdateAutoCheckLabel();
   RefreshReports(null);
  }
  void Mark(bool yes){for(int i=0;i<choices.Items.Count;i++)choices.SetItemChecked(i,yes);}
@@ -264,5 +266,6 @@ if ($batFiles.Count -ne $selected.Count) { throw 'Missing configuration' }
   }
  }
 }
+
 
 

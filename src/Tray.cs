@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -144,6 +144,7 @@ partial class Tray : Form {
   FormClosed+=delegate{timer.Stop();tray.Visible=false;tray.Dispose();};
   timer.Tick+=delegate{if(!busy)UpdateState();};
   BuildPages();ResumeLayout(true);UpdateState();tray.Visible=true;timer.Start();
+  if(AutoCheckEnabled())BeginInvoke((Action)(()=>CheckPanelUpdate(true)));
  }
  static bool English, reopen;
  static string Tr(string russian,string english){
@@ -262,6 +263,7 @@ partial class Tray : Form {
   }catch(OperationCanceledException){}catch(Exception e){MessageBox.Show(e.Message,"Zapret Tray");}
  }
 }
+
 
 
 
