@@ -109,8 +109,9 @@ partial class Tray : Form {
   SuspendLayout();DoubleBuffered=true;AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
   Text="Zapret  •  Панель управления";ClientSize=new Size(604,646);FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(239,243,249);
   L(22,10,222,38,"Zapret",16,true);
-  B(258,14,162,34,"Оформление",()=>Page(theme));
-  B(358,14,208,34,"Скачать официальный Zapret",InstallOfficial);\n  B(432,14,150,34,"Скрыть в трей",Hide);
+  B(230,14,180,34,"Обновить Zapret",InstallOfficial);
+  B(258,58,162,34,"Оформление",()=>Page(theme));
+  B(422,14,160,34,"Скрыть в трей",Hide);
   state=L(22,59,326,38,"Проверка…",17,true);
   details=L(23,97,552,28,"",10);details.ForeColor=muted;
   power=B(365,58,217,40,"",Switch);power.ForeColor=Color.White;
@@ -250,6 +251,10 @@ partial class Tray : Form {
   }catch(OperationCanceledException){}catch(Exception e){MessageBox.Show(e.Message,"Zapret Tray");}
  }
 }
+
+
+
+
 
 
 
