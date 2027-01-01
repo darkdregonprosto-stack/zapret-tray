@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -248,10 +248,11 @@ partial class Tray : Form {
  [STAThread] static void Main(){
   Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
   try{
+   CloseOlderPanels();
+   English=string.Equals(Registry.GetValue(pref,"Language","ru") as string,"en");
    bool first;
    using(var show=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,@"Local\ZapretTray200Open",out first)){
     if(!first){show.Set();return;}
-    English=string.Equals(Registry.GetValue(pref,"Language","ru") as string,"en");
     do {
      reopen=false;
      using(var panel=new Tray()){
