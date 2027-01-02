@@ -1,5 +1,5 @@
 ﻿<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
-<assemblyIdentity version="0.3.9.0" name="ZapretTray"/>
+<assemblyIdentity version="0.3.10.0" name="ZapretTray"/>
 <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges><requestedExecutionLevel level="requireAdministrator" uiAccess="false"/></requestedPrivileges></security></trustInfo>
 <application xmlns="urn:schemas-microsoft-com:asm.v3"><windowsSettings><dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true</dpiAware></windowsSettings></application>
 </assembly>

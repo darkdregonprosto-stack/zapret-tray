@@ -179,7 +179,10 @@ partial class Tray : Form {
   FormClosed+=delegate{timer.Stop();tray.Visible=false;tray.Dispose();};
   timer.Tick+=delegate{if(!busy)UpdateState();};
   BuildPages();Palette((string)Registry.GetValue(pref,"Colors",dark)??dark,false);ResumeLayout(true);UpdateState();tray.Visible=true;timer.Start();
-  Shown+=delegate{if(AutoCheckEnabled())CheckPanelUpdate(true);};
+  Shown+=delegate{
+   try{RefreshAutoStart();}catch(Exception e){Note(Tr("Не удалось обновить автозапуск: ","Could not update startup: ")+e.Message);}
+   if(AutoCheckEnabled())CheckPanelUpdate(true);
+  };
  }
  static bool English, reopen;
  static string Tr(string russian,string english){

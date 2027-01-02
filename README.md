@@ -4,7 +4,7 @@ A Windows system tray application that makes an existing Zapret installation eas
 
 Zapret Tray brings service controls, common settings, strategy tests, and maintenance actions into a single window. It is intended for people who frequently switch Zapret on and off, including when switching to a VPN.
 
-**Current release — v0.3.9**
+**Current release — v0.3.10**
 
 ## Features
 
@@ -15,7 +15,7 @@ Zapret Tray brings service controls, common settings, strategy tests, and mainte
 - Remember the selected installation and strategy.
 - Configure the game filter, TCP and UDP ports, IPSet, YouTube WS, and active UDP fake files.
 - Choose dark, light, or graphite themes, or customize the interface colors.
-- Open Appearance with the gear icon to adjust colors, choose the interface language, enable launch at Windows sign-in, and toggle optional update checks for Zapret Tray. Update checks run after the window opens and ask before opening a newer release page. Startup applies to the current Windows user.
+- Open Appearance with the gear icon to adjust colors, choose the interface language, enable launch at Windows sign-in, and toggle optional update checks for Zapret Tray. Startup uses a per-user Windows scheduled task with highest privileges and updates its executable path when a newer copy starts. Update checks run after the window opens and ask before opening a newer release page.
 - Run the existing strategy tests inside the panel, choose strategies, view progress, request cancellation, and inspect saved reports.
 - Compare strategies by successful checks. HTTP mode uses successful pings as a tie-breaker. Equal results share a rank.
 - Update hosts entries with a backup while preserving unrelated entries.
